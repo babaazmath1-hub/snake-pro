@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="emerald">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Snake Pro — Arcade Edition | AZMATH</title>
+  <meta name="description" content="A modern, neon-lit Snake arcade web game with smooth interpolated graphics, themes, power-ups, game modes, skins, sound effects, leaderboard, and achievements." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient Background Layers -->
+  <div class="bg-orb bg-orb-1" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-2" aria-hidden="true"></div>
+  <div class="bg-orb bg-orb-3" aria-hidden="true"></div>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="11" fill="url(#logoGrad)" fill-opacity="0.2" stroke="url(#logoGrad)" stroke-width="1.5"/>
+            <path d="M9 23C9 19.6863 11.6863 17 15 17H21C23.2091 17 25 15.2091 25 13C25 10.7909 23.2091 9 21 9H15" stroke="url(#logoGrad)" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="14.5" cy="9" r="1.4" fill="#fff"/>
+            <circle cx="24" cy="24" r="3.2" fill="#ff5e7e"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="var(--accent)"/>
+                <stop offset="1" stop-color="var(--accent-2)"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>SNAKE <span class="badge-pro">PRO</span></h1>
+          <p class="subtitle">Arcade Edition · by AZMATH</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button class="theme-dot active" data-theme-choice="emerald" title="Emerald Cyber" aria-label="Emerald Cyber theme"></button>
+          <button class="theme-dot" data-theme-choice="sunset" title="Sunset Arcade" aria-label="Sunset Arcade theme"></button>
+          <button class="theme-dot" data-theme-choice="ocean" title="Ocean Biolume" aria-label="Ocean Biolume theme"></button>
+          <button class="theme-dot" data-theme-choice="amethyst" title="Royal Amethyst" aria-label="Royal Amethyst theme"></button>
+        </div>
+
+        <button id="btnAudio" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound" aria-pressed="true">
+          <svg class="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg class="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button id="btnPause" class="icon-btn" title="Pause / Resume (P or Space)" aria-label="Pause Game" disabled>
+          <svg class="icon-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+          <svg class="icon-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="6 4 20 12 6 20 6 4"></polygon>
+          </svg>
+        </button>
+
+        <button id="btnHome" class="icon-btn" title="Main Menu" aria-label="Main Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="main-grid">
+      <!-- Left: Game Stage -->
+      <section class="stage-column" aria-label="Game Arena">
+        <!-- HUD Bar -->
+        <div class="hud-bar">
+          <div class="hud-card" id="scoreCard">
+            <span class="hud-label">Score</span>
+            <span class="hud-value" id="hudScore">0</span>
+          </div>
+          <div class="hud-card hud-best">
+            <span class="hud-label">Best</span>
+            <span class="hud-value" id="hudBest">0</span>
+          </div>
+          <div class="hud-card">
+            <span class="hud-label">Length</span>
+            <span class="hud-value" id="hudLength">4</span>
+          </div>
+          <div class="hud-card">
+            <span class="hud-label">Level</span>
+            <span class="hud-value" id="hudLevel">1</span>
+          </div>
+          <div class="hud-card hud-combo">
+            <div class="hud-combo-top">
+              <span class="hud-label">Combo</span>
+              <span class="hud-value" id="hudCombo">x1</span>
+            </div>
+            <div class="combo-track" aria-hidden="true">
+              <div class="combo-fill" id="comboFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Active Power-Up Status Pills -->
+        <div class="status-strip" id="statusStrip" aria-live="polite">
+          <span class="mode-pill" id="activeModePill">Classic · Normal</span>
+          <div class="powerup-badges" id="powerupBadges"></div>
+        </div>
+
+        <!-- Arena Canvas Frame -->
+        <div class="arena-frame" id="arenaFrame">
+          <canvas id="gameCanvas" width="600" height="600" aria-label="Snake game board"></canvas>
+
+          <!-- Start Screen Overlay -->
+          <div class="overlay active" id="startOverlay">
+            <div class="overlay-card start-card">
+              <div class="start-hero">
+                <span class="hero-kicker">READY TO SLITHER?</span>
+                <h2>Snake <span class="gradient-text">Pro</span></h2>
+                <p class="hero-desc">Eat apples, chain combos, unlock skins &amp; climb the leaderboard.</p>
+              </div>
+
+              <div class="option-group">
+                <label class="option-label">Mode</label>
+                <div class="segmented" data-setting="mode">
+                  <button class="seg-btn active" data-value="classic">Classic</button>
+                  <button class="seg-btn" data-value="wrap">Portal Wrap</button>
+                  <button class="seg-btn" data-value="obstacles">Obstacles</button>
+                </div>
+              </div>
+
+              <div class="option-group">
+                <label class="option-label">Speed</label>
+                <div class="segmented" data-setting="difficulty">
+                  <button class="seg-btn" data-value="chill">Chill</button>
+                  <button class="seg-btn active" data-value="normal">Normal</button>
+                  <button class="seg-btn" data-value="pro">Pro</button>
+                  <button class="seg-btn" data-value="insane">Insane</button>
+                </div>
+              </div>
+
+              <div class="option-group">
+                <label class="option-label">Snake Skin</label>
+                <div class="skin-picker" data-setting="skin">
+                  <button class="skin-chip active" data-value="neon" title="Neon Pulse">
+                    <span class="skin-swatch swatch-neon"></span>Neon
+                  </button>
+                  <button class="skin-chip" data-value="scales" title="Cyber Scales">
+                    <span class="skin-swatch swatch-scales"></span>Scales
+                  </button>
+                  <button class="skin-chip" data-value="dragon" title="Golden Dragon">
+                    <span class="skin-swatch swatch-dragon"></span>Dragon
+                  </button>
+                  <button class="skin-chip" data-value="prism" title="Prism Rainbow">
+                    <span class="skin-swatch swatch-prism"></span>Prism
+                  </button>
+                </div>
+              </div>
+
+              <button id="btnStart" class="btn-primary btn-glow">
+                <span>PLAY NOW</span>
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                </svg>
+              </button>
+
+              <p class="controls-hint">
+                <kbd>↑↓←→</kbd> or <kbd>WASD</kbd> Move &nbsp;·&nbsp; <kbd>Space</kbd> Pause &nbsp;·&nbsp; <kbd>R</kbd> Restart
+              </p>
+            </div>
+          </div>
+
+          <!-- Pause Overlay -->
+          <div class="overlay" id="pauseOverlay">
+            <div class="overlay-card compact-card">
+              <div class="pause-icon" aria-hidden="true">❚❚</div>
+              <h2>Paused</h2>
+              <p class="overlay-sub">Take a breath — your run is saved right here.</p>
+              <div class="btn-stack">
+                <button id="btnResume" class="btn-primary">Resume Game</button>
+                <button id="btnRestartPause" class="btn-secondary">Restart Run</button>
+                <button id="btnMenuPause" class="btn-ghost">Back to Menu</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Game Over Overlay -->
+          <div class="overlay" id="gameOverOverlay">
+            <div class="overlay-card gameover-card">
+              <div id="newRecordBadge" class="record-badge hidden">★ NEW HIGH SCORE ★</div>
+              <h2 class="gameover-title">Game Over</h2>
+              <p class="overlay-sub" id="gameOverReason">You hit the wall!</p>
+
+              <div class="final-score-box">
+                <span class="final-label">Final Score</span>
+                <span class="final-value" id="finalScore">0</span>
+              </div>
+
+              <div class="stats-grid">
+                <div class="stat-tile">
+                  <span class="stat-val" id="statApples">0</span>
+                  <span class="stat-lbl">Food Eaten</span>
+                </div>
+                <div class="stat-tile">
+                  <span class="stat-val" id="statMaxCombo">x1</span>
+                  <span class="stat-lbl">Max Combo</span>
+                </div>
+                <div class="stat-tile">
+                  <span class="stat-val" id="statLength">4</span>
+                  <span class="stat-lbl">Length</span>
+                </div>
+                <div class="stat-tile">
+                  <span class="stat-val" id="statTime">0:00</span>
+                  <span class="stat-lbl">Survived</span>
+                </div>
+              </div>
+
+              <div class="btn-stack">
+                <button id="btnPlayAgain" class="btn-primary btn-glow">Play Again</button>
+                <button id="btnMenuOver" class="btn-ghost">Change Mode / Skin</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile / Touch D-Pad -->
+        <div class="dpad" aria-label="Touch controls">
+          <div class="dpad-row">
+            <button class="dpad-btn" data-dir="up" aria-label="Move Up">▲</button>
+          </div>
+          <div class="dpad-row">
+            <button class="dpad-btn" data-dir="left" aria-label="Move Left">◀</button>
+            <button class="dpad-btn dpad-center" id="dpadPause" aria-label="Pause">II</button>
+            <button class="dpad-btn" data-dir="right" aria-label="Move Right">▶</button>
+          </div>
+          <div class="dpad-row">
+            <button class="dpad-btn" data-dir="down" aria-label="Move Down">▼</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Info, Power-Ups, Leaderboard & Achievements -->
+      <aside class="side-panel" aria-label="Game details and leaderboard">
+        <!-- Power-ups Guide Card -->
+        <div class="glass-card">
+          <div class="card-header">
+            <h3>Power-Ups &amp; Food</h3>
+            <span class="card-tag">Bonus</span>
+          </div>
+          <ul class="item-list">
+            <li>
+              <span class="item-icon icon-apple" aria-hidden="true"></span>
+              <div class="item-info">
+                <strong>Ruby Apple</strong>
+                <span>+10 pts · builds your combo</span>
+              </div>
+            </li>
+            <li>
+              <span class="item-icon icon-star" aria-hidden="true"></span>
+              <div class="item-info">
+                <strong>Golden Star</strong>
+                <span>+50 pts · timed bonus spawn</span>
+              </div>
+            </li>
+            <li>
+              <span class="item-icon icon-frost" aria-hidden="true"></span>
+              <div class="item-info">
+                <strong>Frost Berry</strong>
+                <span>Slows time for 6 seconds</span>
+              </div>
+            </li>
+            <li>
+              <span class="item-icon icon-shield" aria-hidden="true"></span>
+              <div class="item-info">
+                <strong>Shield Gem</strong>
+                <span>Blocks 1 fatal collision</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Leaderboard Card -->
+        <div class="glass-card">
+          <div class="card-header">
+            <h3>Top Scores</h3>
+            <button class="text-btn" id="btnClearScores" title="Clear local scores">Reset</button>
+          </div>
+          <ol class="leaderboard-list" id="leaderboardList">
+            <li class="empty-state">No runs yet — play your first game!</li>
+          </ol>
+        </div>
+
+        <!-- Achievements Card -->
+        <div class="glass-card">
+          <div class="card-header">
+            <h3>Achievements</h3>
+            <span class="card-tag" id="achievementCount">0 / 6</span>
+          </div>
+          <div class="achievements-grid" id="achievementsGrid"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>Built with HTML5 Canvas &amp; Web Audio · Smooth 60 FPS</span>
+      <span class="footer-sep">•</span>
+      <span>Swipe on board or use keyboard controls</span>
+    </footer>
+  </div>
+
+  <!-- Toast Container for Achievement Unlocks -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
